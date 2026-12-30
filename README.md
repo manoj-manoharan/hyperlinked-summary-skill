@@ -1,6 +1,6 @@
 # Hyperlinked Summary
 
-A Codex skill that turns a reading goal and one or more texts into a **single, offline HTML reader**. Start with the answer, follow a linked phrase to see the reasoning, or jump to the exact passage behind a claim.
+A portable [Agent Skill](https://agentskills.io/specification) that turns a reading goal and one or more texts into a **single, offline HTML reader**. Start with the answer, follow a linked phrase to see the reasoning, or jump to the exact passage behind a claim.
 
 ## Why use it?
 
@@ -10,23 +10,43 @@ The purpose determines what comes first. Ask “Can we ship?” and the opening 
 
 ![Example showing a release decision, linked reasons, a contents tree and source references](docs/reader.png)
 
-## Install
+## Get started with any agent
 
-You need Codex and Python 3.9 or later to generate a reader. The renderer uses only the Python standard library. On macOS or Linux, clone this repository into your Codex skills directory.
+The model writes linked paragraphs. A local Python 3.9+ script checks the structure and builds the HTML using only the standard library. You can change models or agent tools without changing the skill. The reader needs only a browser with JavaScript enabled.
+
+For an agent that can read files and run commands, clone the repository into your working directory.
 
 ```sh
-git clone https://github.com/manoj-manoharan/hyperlinked-summary-skill.git \
-  "${CODEX_HOME:-$HOME/.codex}/skills/hyperlinked-summary-skill"
+git clone https://github.com/manoj-manoharan/hyperlinked-summary-skill.git
 ```
 
-Start a new Codex chat. To try the skill from an existing checkout, point Codex to the local [SKILL.md](SKILL.md) and supply the same two inputs.
+Point the agent to [SKILL.md](SKILL.md) as in the example below. For a chat model without file or command access, use the [two-step workflow](#using-a-chat-model-without-local-tools).
+
+### Optional automatic discovery
+
+If your agent supports skills, you can clone the repository directly into one of its skill directories instead. Choose one location and keep the folder named `hyperlinked-summary-skill`, with `SKILL.md`, `scripts/` and `assets/` together inside it.
+
+| Agent | Project directory | Personal directory |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/` | `~/.agents/skills/` |
+| [OpenCode](https://opencode.ai/docs/skills/) | `.opencode/skills/` | `~/.config/opencode/skills/` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `~/.claude/skills/` |
+| [Oh My Pi (OMP)](https://github.com/can1357/oh-my-pi/blob/main/packages/coding-agent/examples/sdk/04-skills.ts) | `.omp/skills/` | `~/.omp/agent/skills/` |
+
+For example, to install in a Claude Code project, run this from the project root.
+
+```sh
+git clone https://github.com/manoj-manoharan/hyperlinked-summary-skill.git .claude/skills/hyperlinked-summary-skill
+```
+
+Start a new session and use “Use hyperlinked-summary-skill to create release.html” as the first line of the example.
 
 ## Try it
 
-Give the skill a **purpose** and the **texts**. You can paste material, attach documents, name local files or specify the current conversation. Here is a complete fictional example.
+Give the skill a **purpose** and the **texts**. Paste the material or point to files, attachments or conversation turns your agent can read. Here is a complete fictional example.
 
 ```text
-Use $hyperlinked-summary-skill to create release.html.
+Read hyperlinked-summary-skill/SKILL.md and follow it to create release.html.
 
 Purpose
 Can we ship on Friday, and what would change that decision?
@@ -58,19 +78,26 @@ Open the resulting HTML file in a browser with JavaScript enabled. Reading, navi
 
 ## How it works
 
-Codex reads the supplied texts, identifies the stated conclusions and premises, and writes short, linked paragraphs for the requested purpose. The skill requires source support for every claim. Interpretation is included only when explicitly requested and labeled separately.
+The model reads the supplied texts, identifies the stated conclusions and premises, and writes short, linked paragraphs for the requested purpose. The skill requires source support for every claim. Interpretation is included only when explicitly requested and labeled separately.
 
 The paragraphs form a rooted directed acyclic graph (DAG). Links lead toward supporting details without looping back. A premise can appear in multiple branches with distinct IDs and the same citations. Breadcrumbs follow the outline independently of visit history.
 
 The [Python builder](scripts/build.py) numbers source passages, checks the links and embeds the result in the [HTML template](assets/reader.html). It rejects missing references, cycles and unreachable paragraphs. **It cannot establish that a passage supports a claim.** The skill calls for checking the wording against the evidence, especially exceptions, uncertainty and negations.
 
-### Running the renderer directly
+### Using a chat model without local tools
 
-Codex normally prepares the working files. If you want to build a reader by hand, [SKILL.md](SKILL.md#build) includes a matching `input.json` and `plan.json` example. Run these commands from the repository root.
+With a chat-only model, you or a script run the two Python commands locally. [SKILL.md](SKILL.md#build) includes a matching example of both JSON files. Run the commands from the repository root.
+
+1. Save the purpose and original texts in `input.json`. Print the numbered passages.
 
 ```sh
 python3 scripts/build.py input.json
+```
+
+2. Give the model the contents of `SKILL.md`, the purpose and the numbered passages. Ask it to “Return only the JSON plan array, without Markdown fences.” Check the citations against the passages and save the response as UTF-8 in `plan.json`. Build the reader using the unchanged input.
+
+```sh
 python3 scripts/build.py input.json plan.json summary.html
 ```
 
-The first command prints the numbered passages for citing in the plan. The second renders the authored plan. Choose a new output filename for each build. The script leaves existing files untouched.
+For automation, pipe the model’s raw JSON array into `python3 scripts/build.py input.json - summary.html`. Both modes apply the same checks. Choose a fresh output filename for each build. The script leaves existing files untouched.

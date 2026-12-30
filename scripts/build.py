@@ -2,6 +2,7 @@
 import argparse
 import json
 import re
+import sys
 from graphlib import TopologicalSorter
 from pathlib import Path
 
@@ -104,7 +105,7 @@ def validate(plan, data):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("input", type=Path)
-    cli.add_argument("plan", nargs="?", type=Path)
+    cli.add_argument("plan", nargs="?", type=Path, help="JSON plan file or - for standard input")
     cli.add_argument("output", nargs="?", type=Path)
     args = cli.parse_args()
     if bool(args.plan) != bool(args.output):
@@ -115,7 +116,8 @@ def main():
             for ref, title, text in passages(data):
                 print(f"[{ref}] {title} | {text.strip()}")
             return
-        data["nodes"] = validate(load(args.plan), data)
+        plan = json.load(sys.stdin.buffer) if args.plan == Path("-") else load(args.plan)
+        data["nodes"] = validate(plan, data)
         payload = json.dumps(data, ensure_ascii=True, separators=(",", ":")).replace("<", r"\u003c")
         html = TEMPLATE.read_text(encoding="utf-8").replace("__READER_DATA__", payload)
         require(args.output.suffix.lower() == ".html", "Choose an .html output.")
