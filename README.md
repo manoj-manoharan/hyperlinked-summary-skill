@@ -101,3 +101,7 @@ python3 scripts/build.py input.json plan.json summary.html
 ```
 
 For automation, pipe the model’s raw JSON array into `python3 scripts/build.py input.json - summary.html`. Both modes apply the same checks. Choose a fresh output filename for each build. The script leaves existing files untouched.
+
+## License
+
+The skill and reader software are available under the [MIT License](LICENSE), which includes a warranty disclaimer and a limitation of liability. Each generated HTML file carries the notice for the reader code. The source texts retain their existing terms.

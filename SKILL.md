@@ -1,5 +1,6 @@
 ---
 name: hyperlinked-summary-skill
+license: MIT
 description: Turn a purpose and one or more texts into a single offline HTML reader. Use for explorable summaries where readers can follow a conclusion through its premises, check each paragraph against exact source passages, and navigate back and forward.
 ---
 
