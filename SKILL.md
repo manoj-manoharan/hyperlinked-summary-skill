@@ -6,6 +6,8 @@ description: Turn a purpose and one or more texts into a single offline HTML rea
 
 # Hyperlinked summary
 
+> **Deprecated.** This project has moved to [make-wiki](https://github.com/manoj-manoharan/make-wiki). Use the new skill for a guided chat workflow, reusable presets and linked Markdown, HTML or Git wikis. Choose the Argument template and HTML output for the original reading experience.
+
 Take two inputs. **Purpose** is what the reader needs to understand, decide or do. **Texts** are the complete source materials in their supplied order. Use the conversation, files or attachments when designated and available. Ask for missing or inaccessible material before treating a partial source as complete. Deliver one self-contained HTML file.
 
 ## Working in different environments

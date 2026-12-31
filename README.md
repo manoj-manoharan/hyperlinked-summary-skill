@@ -1,5 +1,7 @@
 # Hyperlinked Summary
 
+> **Deprecated.** This project has moved to [make-wiki](https://github.com/manoj-manoharan/make-wiki). Use the new skill for a guided chat workflow, reusable presets and linked Markdown, HTML or Git wikis. Choose the Argument template and HTML output for the original reading experience.
+
 A portable [Agent Skill](https://agentskills.io/specification) that turns a reading goal and one or more texts into a **single, offline HTML reader**. Start with the answer, follow a linked phrase to see the reasoning, or jump to the exact passage behind a claim.
 
 ## Why use it?
